@@ -26,6 +26,10 @@ interface PaymentModalProps {
   customAmount?: number;
   donationCategory?: DonationCategory;
   event?: Event;
+  /** Full label for what is being given, e.g.
+   *  "Happy New Year 2027 - Anna Daan - 25 Meals". Recorded on the donation
+   *  so the admin donations list shows exactly which seva was chosen. */
+  purpose?: string;
 }
 
 const PaymentModal = ({
@@ -35,7 +39,8 @@ const PaymentModal = ({
   eventDonationCard,
   customAmount,
   donationCategory,
-  event
+  event,
+  purpose
 }: PaymentModalProps) => {
   const { toast } = useToast();
   const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -147,7 +152,8 @@ const PaymentModal = ({
         cardId: donationCard?.id,
         eventId: eventDonationCard?.eventId || event?.id,
         eventCardId: eventDonationCard?.id,
-        isCustomAmount: Boolean(customAmount)
+        isCustomAmount: Boolean(customAmount),
+        purpose: purpose || getMainHeading()
       };
 
       // Create PayU payment request
@@ -216,6 +222,7 @@ const PaymentModal = ({
   };
 
   const getMainHeading = () => {
+    if (purpose) return purpose;
     if (event) return `${event.title} - ${getDonationTitle()}`;
     if (donationCategory) return `${donationCategory.name} - ${getDonationTitle()}`;
     return getDonationTitle();

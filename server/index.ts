@@ -9,6 +9,10 @@ import receiptRoutes from "./routes/receipt";
 import { validatePaymentConfig } from "./paymentConfig";
 import { initializeStatsAndSchedules } from "./initializeData";
 import { initializeBlogData } from "./initializeBlogData";
+import { initializePolicies } from "./initializePolicies";
+import { initializeHomeContent } from "./initializeHomeContent";
+import { initializeEventSeva } from "./initializeEventSeva";
+import { initializeAboutPage } from "./initializeAboutPage";
 
 const app = express();
 app.use(express.json());
@@ -67,6 +71,18 @@ app.use((req, res, next) => {
   
   // Initialize blog data
   await initializeBlogData();
+  
+  // Initialize default policy pages (privacy policy, terms of service, terms and conditions)
+  await initializePolicies();
+  
+  // Initialize homepage content (site settings, quick links, about, explore cards)
+  await initializeHomeContent();
+
+  // Seed the New Year seva page (event, seva groups, donation amounts)
+  await initializeEventSeva();
+
+  // Seed the /about page
+  await initializeAboutPage();
   
   // Admin user creation is handled by createDefaultAdmin() function above
   

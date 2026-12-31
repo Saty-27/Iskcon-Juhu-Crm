@@ -1,0 +1,381 @@
+/* =========================================================================
+   ISKCON Juhu — homepage design system
+   Every colour, spacing step, radius and type size is a CSS variable so the
+   whole site can be retuned from one place. Palette is the approved brand
+   direction; nothing here invents a hue.
+   ========================================================================= */
+
+:root {
+  /* ---- Palette ------------------------------------------------------- */
+  --t-purple: #430b3d; /* primary dark purple */
+  --t-purple-soft: #5a1550; /* lighter end of purple gradients */
+  --t-plum: #31052d; /* deep plum */
+  --t-magenta: #a50059; /* buttons, interactive accents */
+  --t-magenta-soft: #c4216f;
+  --t-magenta-deep: #8a0049;
+  --t-cream: #fff0d7; /* warm cream */
+  --t-ivory: #fff8ea; /* light ivory */
+  --t-cream-edge: #f2e1c2; /* cream-on-cream hairline */
+  --t-gold: #d5a64b; /* ornamental gold */
+  --t-gold-deep: #b88a32;
+  --t-gold-soft: #e8c987;
+  --t-ink: #230d25; /* dark text */
+  --t-ink-soft: #4d3a4c; /* secondary body text */
+  --t-navy: #0b1332; /* footer */
+  --t-white: #ffffff;
+
+  /* ---- Type scale ----------------------------------------------------
+     Fluid but never tiny: each step has a generous floor so nothing
+     shrinks to fit a narrow screen.                                     */
+  --t-step-xs: clamp(0.75rem, 0.73rem + 0.10vw, 0.8rem);
+  --t-step-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.95rem);
+  --t-step-md: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --t-step-lg: clamp(1.1rem, 1.05rem + 0.25vw, 1.25rem);
+  --t-step-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --t-step-h2: clamp(1.75rem, 1.45rem + 1.35vw, 2.75rem);
+  --t-step-h1: clamp(2.5rem, 1.70rem + 3.6vw, 4.5rem);
+
+  --t-lh-tight: 1.12;
+  --t-lh-snug: 1.3;
+  --t-lh-body: 1.7;
+
+  /* ---- Spacing -------------------------------------------------------- */
+  --t-space-1: 0.25rem;
+  --t-space-2: 0.5rem;
+  --t-space-3: 0.75rem;
+  --t-space-4: 1rem;
+  --t-space-5: 1.5rem;
+  --t-space-6: 2rem;
+  --t-space-7: 3rem;
+  --t-space-8: 4rem;
+  --t-section-y: clamp(3.5rem, 2rem + 5vw, 6rem);
+  --t-shell: 1280px;
+
+  /* ---- Radii ---------------------------------------------------------- */
+  --t-r-sm: 0.5rem;
+  --t-r-md: 0.875rem;
+  --t-r-lg: 1.25rem;
+  --t-r-xl: 1.75rem;
+  --t-r-pill: 999px;
+}
+
+/* -------------------------------------------------------------------------
+   Rendering quality
+   Text and UI stay vector: no rasterised components, no blur-inducing
+   fractional transforms, hairlines that remain hairlines on 2x/3x panels.
+   ------------------------------------------------------------------------- */
+.t-root {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+  font-variant-ligatures: common-ligatures;
+}
+
+.t-hairline {
+  border-width: 1px;
+}
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .t-hairline {
+    border-width: 0.5px;
+  }
+}
+
+@media (-webkit-min-device-pixel-ratio: 3), (min-resolution: 288dpi) {
+  .t-hairline {
+    border-width: 0.34px;
+  }
+}
+
+/* Photographs: smooth downscaling, never upscaled past their own pixels. */
+.t-photo {
+  image-rendering: auto;
+  object-fit: cover;
+  object-position: center;
+  max-width: 100%;
+}
+
+/* Hover zoom on cards is done on the image only, and the element is promoted
+   so the surrounding text is never re-rasterised mid-animation. */
+.t-zoom {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  transition: transform 350ms ease-out;
+}
+
+.t-zoomwrap:hover .t-zoom {
+  transform: scale(1.04) translateZ(0);
+}
+
+/* -------------------------------------------------------------------------
+   Surfaces
+   ------------------------------------------------------------------------- */
+.t-band-ivory {
+  background: var(--t-ivory);
+}
+
+.t-band-cream {
+  background: var(--t-cream);
+}
+
+.t-band-purple {
+  background: linear-gradient(180deg, var(--t-plum) 0%, var(--t-purple) 55%, var(--t-purple-soft) 100%);
+}
+
+.t-band-navy {
+  background: var(--t-navy);
+}
+
+/* -------------------------------------------------------------------------
+   Type
+   ------------------------------------------------------------------------- */
+.t-display {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: var(--t-lh-tight);
+  color: var(--t-purple);
+}
+
+.t-eyebrow {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: var(--t-step-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t-magenta);
+}
+
+.t-body {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: var(--t-step-md);
+  line-height: var(--t-lh-body);
+  color: var(--t-ink-soft);
+}
+
+/* -------------------------------------------------------------------------
+   Controls
+   ------------------------------------------------------------------------- */
+.t-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: var(--t-step-sm);
+  letter-spacing: 0.005em;
+  border-radius: var(--t-r-pill);
+  padding: 0.85em 1.75em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.t-btn:focus-visible {
+  outline: 2px solid var(--t-gold);
+  outline-offset: 3px;
+}
+
+.t-btn-magenta {
+  color: var(--t-white);
+  background: var(--t-magenta);
+  box-shadow: 0 6px 18px -8px rgba(165, 0, 89, 0.6);
+}
+
+.t-btn-magenta:hover {
+  background: var(--t-magenta-deep);
+  box-shadow: 0 10px 24px -10px rgba(165, 0, 89, 0.7);
+}
+
+.t-btn-ghost {
+  color: var(--t-white);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.t-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--t-white);
+}
+
+.t-btn-gold {
+  color: var(--t-gold);
+  border: 1px solid rgba(213, 166, 75, 0.55);
+  background: transparent;
+}
+
+.t-btn-gold:hover {
+  background: rgba(213, 166, 75, 0.12);
+  border-color: var(--t-gold);
+}
+
+.t-btn-outline-plum {
+  color: var(--t-purple);
+  border: 1px solid rgba(67, 11, 61, 0.25);
+  background: transparent;
+}
+
+.t-btn-outline-plum:hover {
+  background: rgba(67, 11, 61, 0.06);
+  border-color: rgba(67, 11, 61, 0.5);
+}
+
+/* Circular arrow affordance on cards and list rows */
+.t-go {
+  display: inline-grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: var(--t-r-pill);
+  background: var(--t-magenta);
+  color: var(--t-white);
+  flex: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.t-go-outline {
+  background: transparent;
+  color: var(--t-magenta);
+  border: 1px solid rgba(165, 0, 89, 0.35);
+}
+
+.t-zoomwrap:hover .t-go,
+.t-rowhover:hover .t-go {
+  background: var(--t-magenta-deep);
+  color: var(--t-white);
+  transform: translateX(2px);
+}
+
+/* Carousel control */
+.t-ctrl {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--t-r-pill);
+  border: 1px solid rgba(213, 166, 75, 0.5);
+  color: var(--t-gold-soft);
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.t-ctrl:hover:not(:disabled) {
+  background: rgba(213, 166, 75, 0.16);
+  color: var(--t-white);
+}
+
+.t-ctrl:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------------------
+   Cards
+   ------------------------------------------------------------------------- */
+.t-card {
+  position: relative;
+  border-radius: var(--t-r-lg);
+  background: var(--t-ivory);
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(35, 13, 37, 0.04), 0 10px 28px -18px rgba(35, 13, 37, 0.3);
+  transition: box-shadow 0.25s ease;
+}
+
+.t-card:hover {
+  box-shadow: 0 2px 4px rgba(35, 13, 37, 0.06), 0 18px 40px -20px rgba(35, 13, 37, 0.4);
+}
+
+/* Gold frame used around the hero and ornamental containers */
+.t-goldframe {
+  box-shadow: inset 0 0 0 1px rgba(213, 166, 75, 0.55),
+    inset 0 0 0 7px rgba(255, 248, 234, 0.07), inset 0 0 0 8px rgba(213, 166, 75, 0.3);
+}
+
+/* Arched frame for the about photograph */
+.t-arch {
+  border-radius: 50% 50% var(--t-r-lg) var(--t-r-lg) / 36% 36% var(--t-r-lg) var(--t-r-lg);
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------
+   Mantra marquee
+   ------------------------------------------------------------------------- */
+.t-marquee {
+  display: flex;
+  width: max-content;
+  animation: t-marquee 44s linear infinite;
+}
+
+.t-marquee > * {
+  flex: none;
+}
+
+@keyframes t-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Scroll rail (carousel track)
+   ------------------------------------------------------------------------- */
+.t-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+.t-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.t-rail > * {
+  scroll-snap-align: start;
+  flex: none;
+}
+
+/* -------------------------------------------------------------------------
+   Reveal on scroll — subtle, and entirely skipped when the visitor has
+   asked for reduced motion.
+   ------------------------------------------------------------------------- */
+.t-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-marquee {
+    animation: none;
+    transform: none;
+  }
+
+  .t-rail {
+    scroll-behavior: auto;
+  }
+
+  .t-zoomwrap:hover .t-zoom,
+  .t-zoomwrap:hover .t-go,
+  .t-rowhover:hover .t-go {
+    transform: none;
+  }
+
+  .t-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

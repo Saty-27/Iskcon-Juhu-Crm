@@ -922,6 +922,159 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Event Donation Cards API endpoints
+  // ---- About page ----
+  app.get("/api/about-page", async (_req, res) => {
+    try {
+      res.json(await storage.getAboutPage());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching about page" });
+    }
+  });
+
+  app.put("/api/admin/about-page", isAdmin, async (req, res) => {
+    try {
+      res.json(await storage.upsertAboutPage(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error updating about page" });
+    }
+  });
+
+  app.get("/api/about-sections", async (_req, res) => {
+    try {
+      res.json(await storage.getAboutSections());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching about sections" });
+    }
+  });
+
+  app.get("/api/admin/about-sections", isAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getAboutSections());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching about sections" });
+    }
+  });
+
+  app.post("/api/admin/about-sections", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(await storage.createAboutSection(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error creating about section" });
+    }
+  });
+
+  app.put("/api/admin/about-sections/:id", isAdmin, async (req, res) => {
+    try {
+      const row = await storage.updateAboutSection(parseInt(req.params.id), req.body);
+      if (!row) return res.status(404).json({ message: "Section not found" });
+      res.json(row);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating about section" });
+    }
+  });
+
+  app.delete("/api/admin/about-sections/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteAboutSection(parseInt(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Section not found" });
+      res.json({ message: "Section deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting about section" });
+    }
+  });
+
+  // Public: resolve an event by its pretty slug (used by /event/:slug)
+  app.get("/api/events/slug/:slug", async (req, res) => {
+    try {
+      const event = await storage.getEventBySlug(req.params.slug);
+      if (!event) return res.status(404).json({ message: "Event not found" });
+      res.json(event);
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching event" });
+    }
+  });
+
+  // Public: the seva groups shown on an event's donation page
+  app.get("/api/events/:eventId/seva-categories", async (req, res) => {
+    try {
+      res.json(await storage.getEventSevaCategories(parseInt(req.params.eventId)));
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching seva categories" });
+    }
+  });
+
+  app.post("/api/admin/events/:eventId/seva-categories", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(
+        await storage.createEventSevaCategory({
+          ...req.body,
+          eventId: parseInt(req.params.eventId),
+        })
+      );
+    } catch (error) {
+      res.status(500).json({ message: "Error creating seva category" });
+    }
+  });
+
+  app.put("/api/admin/seva-categories/:id", isAdmin, async (req, res) => {
+    try {
+      const row = await storage.updateEventSevaCategory(parseInt(req.params.id), req.body);
+      if (!row) return res.status(404).json({ message: "Seva category not found" });
+      res.json(row);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating seva category" });
+    }
+  });
+
+  app.delete("/api/admin/seva-categories/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteEventSevaCategory(parseInt(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Seva category not found" });
+      res.json({ message: "Seva category deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting seva category" });
+    }
+  });
+
+  // Public: scripture verses shown on an event's seva page
+  app.get("/api/events/:eventId/quotes", async (req, res) => {
+    try {
+      res.json(await storage.getEventQuotes(parseInt(req.params.eventId)));
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching event quotes" });
+    }
+  });
+
+  app.post("/api/admin/events/:eventId/quotes", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(
+        await storage.createEventQuote({ ...req.body, eventId: parseInt(req.params.eventId) })
+      );
+    } catch (error) {
+      res.status(500).json({ message: "Error creating event quote" });
+    }
+  });
+
+  app.put("/api/admin/event-quotes/:id", isAdmin, async (req, res) => {
+    try {
+      const row = await storage.updateEventQuote(parseInt(req.params.id), req.body);
+      if (!row) return res.status(404).json({ message: "Quote not found" });
+      res.json(row);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating event quote" });
+    }
+  });
+
+  app.delete("/api/admin/event-quotes/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteEventQuote(parseInt(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Quote not found" });
+      res.json({ message: "Quote deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting event quote" });
+    }
+  });
+
   app.get("/api/events/:eventId/donation-cards", async (req, res) => {
     try {
       const eventId = parseInt(req.params.eventId);
@@ -1968,7 +2121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cardId,
         eventId,
         eventCardId,
-        isCustomAmount
+        isCustomAmount,
+        purpose
       } = req.body;
 
       // Validate required fields
@@ -1993,13 +2147,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Generate unique transaction ID
       const txnid = `TXN_${nanoid(12)}_${Date.now()}`;
+
+      // What the donor is giving towards. The seva page sends a full label
+      // such as "Happy New Year 2027 - Anna Daan - 25 Meals"; everything else
+      // falls back to the older generic wording.
+      const donationPurpose: string =
+        (typeof purpose === 'string' && purpose.trim())
+          ? purpose.trim()
+          : (isCustomAmount ? "Custom Donation" : (cardId ? "Donation Card" : "Event Donation"));
+
+      // PayU rejects some punctuation in productinfo and the value is part of
+      // the hash, so send a flattened ASCII version of the same label.
+      const payuProductInfo = donationPurpose
+        .replace(/[^\x20-\x7E]/g, '-')
+        .replace(/[|]/g, '-')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 100) || 'Donation';
       
       // PayU required parameters
       const payuParams = {
         key: process.env.PAYU_MERCHANT_KEY,
         txnid: txnid,
         amount: parseFloat(amount).toFixed(2),
-        productinfo: isCustomAmount ? "Custom Donation" : (cardId ? "Donation Card" : "Event Donation"),
+        productinfo: payuProductInfo,
         firstname: name.split(' ')[0],
         lastname: name.split(' ').slice(1).join(' ') || '',
         email: email,
@@ -2047,6 +2218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending' as const,
         categoryId: categoryId || null,
         eventId: eventId || null,
+        purpose: donationPurpose,
         userId: req.session?.userId || null
       };
 
@@ -2287,6 +2459,233 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
       res.status(500).json({ message: "Error updating footer settings" });
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // Homepage content API (2026 redesign)
+  // -------------------------------------------------------------------------
+  app.get("/api/nav-links", async (_req, res) => {
+    try {
+      res.json(await storage.getNavLinks());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching nav links" });
+    }
+  });
+
+  app.get("/api/admin/nav-links", isAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getAllNavLinks());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching nav links" });
+    }
+  });
+
+  app.post("/api/admin/nav-links", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(await storage.createNavLink(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error creating nav link" });
+    }
+  });
+
+  app.put("/api/admin/nav-links/:id", isAdmin, async (req, res) => {
+    try {
+      const row = await storage.updateNavLink(Number(req.params.id), req.body);
+      if (!row) return res.status(404).json({ message: "Not found" });
+      res.json(row);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating nav link" });
+    }
+  });
+
+  app.delete("/api/admin/nav-links/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteNavLink(Number(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Not found" });
+      res.status(204).end();
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting nav link" });
+    }
+  });
+
+  app.get("/api/footer-links", async (_req, res) => {
+    try {
+      res.json(await storage.getFooterLinks());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching footer links" });
+    }
+  });
+
+  app.get("/api/admin/footer-links", isAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getAllFooterLinks());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching footer links" });
+    }
+  });
+
+  app.post("/api/admin/footer-links", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(await storage.createFooterLink(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error creating footer link" });
+    }
+  });
+
+  app.put("/api/admin/footer-links/:id", isAdmin, async (req, res) => {
+    try {
+      const row = await storage.updateFooterLink(Number(req.params.id), req.body);
+      if (!row) return res.status(404).json({ message: "Not found" });
+      res.json(row);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating footer link" });
+    }
+  });
+
+  app.delete("/api/admin/footer-links/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteFooterLink(Number(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Not found" });
+      res.status(204).end();
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting footer link" });
+    }
+  });
+
+  app.get("/api/site-settings", async (_req, res) => {
+    try {
+      res.json(await storage.getSiteSettings());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching site settings" });
+    }
+  });
+
+  app.put("/api/admin/site-settings", isAdmin, async (req, res) => {
+    try {
+      res.json(await storage.updateSiteSettings(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error updating site settings" });
+    }
+  });
+
+  app.get("/api/quick-links", async (_req, res) => {
+    try {
+      res.json(await storage.getQuickLinks());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching quick links" });
+    }
+  });
+
+  app.get("/api/admin/quick-links", isAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getAllQuickLinks());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching quick links" });
+    }
+  });
+
+  app.post("/api/admin/quick-links", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(await storage.createQuickLink(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error creating quick link" });
+    }
+  });
+
+  app.put("/api/admin/quick-links/:id", isAdmin, async (req, res) => {
+    try {
+      const updated = await storage.updateQuickLink(parseInt(req.params.id), req.body);
+      if (!updated) return res.status(404).json({ message: "Quick link not found" });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating quick link" });
+    }
+  });
+
+  app.delete("/api/admin/quick-links/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteQuickLink(parseInt(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Quick link not found" });
+      res.json({ message: "Quick link deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting quick link" });
+    }
+  });
+
+  app.get("/api/home-about", async (_req, res) => {
+    try {
+      res.json(await storage.getHomeAbout());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching about section" });
+    }
+  });
+
+  app.put("/api/admin/home-about", isAdmin, async (req, res) => {
+    try {
+      res.json(await storage.updateHomeAbout(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error updating about section" });
+    }
+  });
+
+  app.get("/api/explore-cards", async (_req, res) => {
+    try {
+      res.json(await storage.getExploreCards());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching explore cards" });
+    }
+  });
+
+  app.get("/api/admin/explore-cards", isAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getAllExploreCards());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching explore cards" });
+    }
+  });
+
+  app.post("/api/admin/explore-cards", isAdmin, async (req, res) => {
+    try {
+      res.status(201).json(await storage.createExploreCard(req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error creating explore card" });
+    }
+  });
+
+  app.put("/api/admin/explore-cards/:id", isAdmin, async (req, res) => {
+    try {
+      const updated = await storage.updateExploreCard(parseInt(req.params.id), req.body);
+      if (!updated) return res.status(404).json({ message: "Explore card not found" });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ message: "Error updating explore card" });
+    }
+  });
+
+  app.delete("/api/admin/explore-cards/:id", isAdmin, async (req, res) => {
+    try {
+      const ok = await storage.deleteExploreCard(parseInt(req.params.id));
+      if (!ok) return res.status(404).json({ message: "Explore card not found" });
+      res.json({ message: "Explore card deleted" });
+    } catch (error) {
+      res.status(500).json({ message: "Error deleting explore card" });
+    }
+  });
+
+  app.get("/api/home-sections", async (_req, res) => {
+    try {
+      res.json(await storage.getHomeSections());
+    } catch (error) {
+      res.status(500).json({ message: "Error fetching home sections" });
+    }
+  });
+
+  app.put("/api/admin/home-sections/:key", isAdmin, async (req, res) => {
+    try {
+      res.json(await storage.upsertHomeSection(req.params.key, req.body));
+    } catch (error) {
+      res.status(500).json({ message: "Error updating home section" });
     }
   });
 

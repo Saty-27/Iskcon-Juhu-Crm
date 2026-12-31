@@ -151,7 +151,9 @@ router.post('/success', async (req, res) => {
         console.log('✓ Donation status updated successfully');
         
         // Get purpose from category or event
-        if (donation.categoryId) {
+        if (donation.purpose) {
+          purpose = donation.purpose;
+        } else if (donation.categoryId) {
           const category = await storage.getDonationCategory(donation.categoryId);
           if (category) {
             purpose = category.name;
@@ -261,8 +263,10 @@ router.post('/failure', async (req, res) => {
         });
         
         // Get purpose from category or event
-        let purpose = "ISKCON Juhu Donation";
-        if (donation.categoryId) {
+        let purpose = donation?.purpose || "ISKCON Juhu Donation";
+        if (donation.purpose) {
+          purpose = donation.purpose;
+        } else if (donation.categoryId) {
           const category = await storage.getDonationCategory(donation.categoryId);
           if (category) {
             purpose = category.name;
@@ -393,8 +397,10 @@ router.post('/verify-upi', async (req, res) => {
     }
     
     // Get purpose from category or event
-    let purpose = "ISKCON Juhu Donation";
-    if (donation.categoryId) {
+    let purpose = donation?.purpose || "ISKCON Juhu Donation";
+    if (donation.purpose) {
+          purpose = donation.purpose;
+        } else if (donation.categoryId) {
       const category = await storage.getDonationCategory(donation.categoryId);
       if (category) {
         purpose = category.name;
@@ -514,8 +520,10 @@ router.get('/receipt/:txnid', async (req, res) => {
     }
 
     // Get purpose from category or event
-    let purpose = "ISKCON Juhu Donation";
-    if (donation.categoryId) {
+    let purpose = donation?.purpose || "ISKCON Juhu Donation";
+    if (donation.purpose) {
+          purpose = donation.purpose;
+        } else if (donation.categoryId) {
       const category = await storage.getDonationCategory(donation.categoryId);
       if (category) {
         purpose = category.name;
@@ -563,8 +571,10 @@ router.post('/send-receipt', async (req, res) => {
     }
 
     // Get purpose from category or event
-    let purpose = "ISKCON Juhu Donation";
-    if (donation.categoryId) {
+    let purpose = donation?.purpose || "ISKCON Juhu Donation";
+    if (donation.purpose) {
+          purpose = donation.purpose;
+        } else if (donation.categoryId) {
       const category = await storage.getDonationCategory(donation.categoryId);
       if (category) {
         purpose = category.name;

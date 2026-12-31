@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+
+    <!-- Typography. Loaded with real <link> tags rather than a CSS @import:
+         an @import makes the browser fetch index.css, parse it, and only then
+         discover the font stylesheet, which delays first paint and, in Vite's
+         dev server, lives inside a JS-injected <style> element. preconnect
+         opens the gstatic connection while the CSS is still in flight, and
+         display=swap paints text immediately in the fallback. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap"
+    />
   </head>
   <body>
     <div id="root"></div>

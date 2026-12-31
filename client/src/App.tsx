@@ -5,10 +5,12 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Events from "@/pages/Events";
+import About from "@/pages/About";
 
 import Donate from "@/pages/Donate";
 import CategoryDonation from "@/pages/CategoryDonation";
 import EventDonation from "@/pages/EventDonation";
+import EventSeva from "@/pages/EventSeva";
 
 import DonateThankYou from "@/pages/donate/ThankYou";
 import PaymentGateway from "@/pages/donate/PaymentGateway";
@@ -24,6 +26,7 @@ import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import Profile from "@/pages/Profile";
 import AdminRoute from "@/components/auth/AdminRoute";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 // Admin pages
 import AdminDashboard from "@/pages/admin/Dashboard";
@@ -48,6 +51,13 @@ import DonationsExport from "@/pages/admin/DonationsExport";
 import FooterSettings from "@/pages/admin/FooterSettings";
 import PoliciesAdmin from "@/pages/admin/Policies";
 import PoliciesPageSettings from "@/pages/admin/PoliciesPageSettings";
+import AdminSiteSettings from "@/pages/admin/SiteSettings";
+import AdminNavLinks from "@/pages/admin/NavLinks";
+import AdminQuickLinks from "@/pages/admin/QuickLinks";
+import AdminHomeAbout from "@/pages/admin/HomeAbout";
+import AdminHomeSections from "@/pages/admin/HomeSections";
+import AdminExploreCards from "@/pages/admin/ExploreCards";
+import AdminFooterLinks from "@/pages/admin/FooterLinks";
 import PoliciesListPage from "@/pages/Policies";
 import PolicyPage from "@/pages/Policy";
 
@@ -57,12 +67,14 @@ function Router() {
       {/* Main routes */}
       <Route path="/" component={Home} />
       <Route path="/events" component={Events} />
+      <Route path="/about" component={About} />
 
       <Route path="/donate" component={Donate} />
       <Route path="/donate/thank-you" component={DonateThankYou} />
       <Route path="/donate/payment-gateway" component={PaymentGateway} />
       <Route path="/donate/payment-failed" component={PaymentFailed} />
       <Route path="/donate/event/:eventId" component={EventDonation} />
+      <Route path="/event/:slug" component={EventSeva} />
       <Route path="/donate/category/:categoryId" component={CategoryDonation} />
       <Route path="/donate/:categoryId" component={CategoryDonation} />
       
@@ -230,7 +242,55 @@ function Router() {
           </AdminRoute>
         )}
       </Route>
-      
+      <Route path="/admin/site-settings">
+        {() => (
+          <AdminRoute>
+            <AdminSiteSettings />
+          </AdminRoute>
+        )}
+      </Route>
+      <Route path="/admin/nav-links">
+        {() => (
+          <AdminRoute>
+            <AdminNavLinks />
+          </AdminRoute>
+        )}
+      </Route>
+      <Route path="/admin/quick-links">
+        {() => (
+          <AdminRoute>
+            <AdminQuickLinks />
+          </AdminRoute>
+        )}
+      </Route>
+      <Route path="/admin/home-about">
+        {() => (
+          <AdminRoute>
+            <AdminHomeAbout />
+          </AdminRoute>
+        )}
+      </Route>
+      <Route path="/admin/home-sections">
+        {() => (
+          <AdminRoute>
+            <AdminHomeSections />
+          </AdminRoute>
+        )}
+      </Route>
+      <Route path="/admin/explore-cards">
+        {() => (
+          <AdminRoute>
+            <AdminExploreCards />
+          </AdminRoute>
+        )}
+      </Route>
+      <Route path="/admin/footer-links">
+        {() => (
+          <AdminRoute>
+            <AdminFooterLinks />
+          </AdminRoute>
+        )}
+      </Route>      
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
@@ -240,8 +300,10 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster />
-      <Router />
+      <ErrorBoundary>
+        <Toaster />
+        <Router />
+      </ErrorBoundary>
     </QueryClientProvider>
   );
 }

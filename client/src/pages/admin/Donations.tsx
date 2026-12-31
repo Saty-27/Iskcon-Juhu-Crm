@@ -51,6 +51,9 @@ interface Donation {
   eventId?: number;
   categoryName?: string;
   eventTitle?: string;
+  /** What the donation was given towards, e.g.
+   *  "Happy New Year 2027 - Anna Daan - 25 Meals". */
+  purpose?: string;
 }
 
 const DonationsPage = () => {
@@ -168,6 +171,7 @@ const DonationsPage = () => {
         "Email": donation.email || "-",
         "Phone": donation.phone || "-",
         "Amount": donation.amount || 0,
+        "Donation For": donation.purpose || "N/A",
         "Category": donation.categoryName || "N/A",
         "Event": donation.eventTitle || "N/A",
         "Status": donation.status || "-",
@@ -472,6 +476,14 @@ const DonationsPage = () => {
                             <span className="inline-flex px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
                               {donation.categoryName ? 'Category' : donation.eventTitle ? 'Event' : 'General'}
                             </span>
+                            {donation.purpose && (
+                              <span
+                                className="text-xs font-medium text-gray-700"
+                                title={donation.purpose}
+                              >
+                                {donation.purpose}
+                              </span>
+                            )}
                             {donation.categoryName && (
                               <span className="text-xs text-gray-500 truncate max-w-32">
                                 {donation.categoryName}

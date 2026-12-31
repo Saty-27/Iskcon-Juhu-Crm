@@ -1,9 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');
+@import url('./styles/temple.css');
 @import url('https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Smooth in-page navigation, unless the visitor has asked for reduced motion. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
 
 /* Hero Section Custom Styles */
 .hero-heading {
@@ -78,7 +91,7 @@
 
 /* Temple Schedule Styles */
 .temple-schedule-container {
-    font-family: 'Poppins', sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
     text-align: center;
     padding: 20px;
     background-color: white;
@@ -357,23 +370,25 @@ body.modal-open .stat-box {
   }
   
   body {
-    @apply bg-background text-foreground font-opensans;
+    @apply bg-background text-foreground font-sans;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
-    @apply font-poppins font-semibold;
+    @apply font-display font-semibold;
   }
   
   .font-playfair {
-    font-family: 'Playfair Display', serif;
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
   }
-  
+
+  /* Legacy aliases. Poppins and Open Sans are no longer loaded; these keep
+     older pages on the current type stack instead of a system fallback. */
   .font-poppins {
-    font-family: 'Poppins', sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   }
-  
+
   .font-opensans {
-    font-family: 'Open Sans', sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   }
 }
 
@@ -597,7 +612,7 @@ body.modal-open .stat-box {
   font-weight: bold;
   color: #7B2CBF;
   margin-bottom: 10px;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .title-underline {
@@ -614,7 +629,7 @@ body.modal-open .stat-box {
   max-width: 600px;
   margin: 0 auto 40px;
   color: #666;
-  font-family: "Open Sans", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .current-events-grid {
@@ -681,7 +696,7 @@ body.modal-open .stat-box {
   font-weight: 600;
   color: #7B2CBF;
   margin: 0;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   line-height: 1.2;
   flex: 1;
   padding-right: 15px;
@@ -695,7 +710,7 @@ body.modal-open .stat-box {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   position: absolute;
   top: 0;
   right: 0;
@@ -710,14 +725,14 @@ body.modal-open .stat-box {
 .event-description-preview {
   color: #666;
   line-height: 1.6;
-  font-family: "Open Sans", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
 }
 
 .event-description-full {
   color: #666;
   line-height: 1.6;
-  font-family: "Open Sans", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
 }
 
@@ -754,7 +769,7 @@ body.modal-open .stat-box {
   font-size: 14px;
   font-weight: 600;
   border: 2px solid #e0d4f7;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   transition: all 0.2s ease;
 }
 
@@ -773,7 +788,7 @@ body.modal-open .stat-box {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 16px;
   width: 100%;
   margin-top: auto;
@@ -870,7 +885,7 @@ body.modal-open .stat-box {
   font-weight: 600;
   margin-bottom: 15px;
   color: #7B2CBF;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .current-events-section .receipt-info p {
@@ -878,7 +893,7 @@ body.modal-open .stat-box {
   line-height: 1.6;
   margin-bottom: 10px;
   color: #666;
-  font-family: "Open Sans", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Support Section Styling for Current Events */
@@ -899,13 +914,13 @@ body.modal-open .stat-box {
   font-weight: 600;
   margin-bottom: 10px;
   color: #7B2CBF;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .current-events-section .support-section p {
   font-size: 14px;
   color: #666;
-  font-family: "Open Sans", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .current-events-section .support-section b {
@@ -918,7 +933,7 @@ body.modal-open .stat-box {
   padding: 40px;
   background-color: #f9f9f9;
   text-align: center;
-  font-family: "Poppins", sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .process-title {

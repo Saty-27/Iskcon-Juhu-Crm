@@ -4,6 +4,8 @@ import {
   users, banners, quotes, donationCategories, donationCards, eventDonationCards, bankDetails, eventBankDetails, categoryBankDetails, events, gallery, videos, liveVideos,
   testimonials, contactMessages, socialLinks, donations, subscriptions,
   stats, schedules, blogPosts, processSections, footerSettings, policies, policiesPage,
+  siteSettings, quickLinks, homeAbout, exploreCards, homeSections, navLinks, footerLinks,
+  eventSevaCategories, eventQuotes, aboutPage, aboutSections,
   type User, type InsertUser, type Banner, type InsertBanner,
   type Quote, type InsertQuote, type DonationCategory, type InsertDonationCategory,
   type DonationCard, type InsertDonationCard, type EventDonationCard, type InsertEventDonationCard,
@@ -13,7 +15,15 @@ import {
   type ContactMessage, type InsertContactMessage, type SocialLink, type InsertSocialLink,
   type Donation, type InsertDonation, type Subscription, type InsertSubscription,
   type Stat, type InsertStat, type Schedule, type InsertSchedule,
-  type BlogPost, type InsertBlogPost, type ProcessSection, type InsertProcessSection, type FooterSettings, type InsertFooterSettings, type Policy, type InsertPolicy, type PoliciesPage, type InsertPoliciesPage
+  type BlogPost, type InsertBlogPost, type ProcessSection, type InsertProcessSection, type FooterSettings, type InsertFooterSettings, type Policy, type InsertPolicy, type PoliciesPage, type InsertPoliciesPage,
+  type SiteSettings, type InsertSiteSettings, type QuickLink, type InsertQuickLink,
+  type HomeAbout, type InsertHomeAbout, type ExploreCard, type InsertExploreCard,
+  type HomeSection, type InsertHomeSection,
+  type EventSevaCategory, type InsertEventSevaCategory,
+  type EventQuote, type InsertEventQuote,
+  type AboutPage, type InsertAboutPage,
+  type AboutSection, type InsertAboutSection,
+  type NavLink, type InsertNavLink, type FooterLink, type InsertFooterLink
 } from "@shared/schema";
 import type { IStorage } from "./storage";
 
@@ -376,6 +386,115 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount > 0;
   }
 
+  // Event seva category operations
+  async getEventBySlug(slug: string): Promise<Event | undefined> {
+    const [event] = await db.select().from(events).where(eq(events.slug, slug));
+    return event;
+  }
+
+  async getEventSevaCategories(eventId: number): Promise<EventSevaCategory[]> {
+    return await db
+      .select()
+      .from(eventSevaCategories)
+      .where(eq(eventSevaCategories.eventId, eventId))
+      .orderBy(eventSevaCategories.sortOrder);
+  }
+
+  async getEventSevaCategory(id: number): Promise<EventSevaCategory | undefined> {
+    const [row] = await db.select().from(eventSevaCategories).where(eq(eventSevaCategories.id, id));
+    return row;
+  }
+
+  async createEventSevaCategory(data: InsertEventSevaCategory): Promise<EventSevaCategory> {
+    const [row] = await db.insert(eventSevaCategories).values(data).returning();
+    return row;
+  }
+
+  async updateEventSevaCategory(id: number, data: Partial<EventSevaCategory>): Promise<EventSevaCategory | undefined> {
+    const [row] = await db
+      .update(eventSevaCategories)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(eventSevaCategories.id, id))
+      .returning();
+    return row;
+  }
+
+  async deleteEventSevaCategory(id: number): Promise<boolean> {
+    const result = await db.delete(eventSevaCategories).where(eq(eventSevaCategories.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Event scripture quotes
+  async getEventQuotes(eventId: number): Promise<EventQuote[]> {
+    return await db
+      .select()
+      .from(eventQuotes)
+      .where(eq(eventQuotes.eventId, eventId))
+      .orderBy(eventQuotes.sortOrder);
+  }
+
+  async createEventQuote(data: InsertEventQuote): Promise<EventQuote> {
+    const [row] = await db.insert(eventQuotes).values(data).returning();
+    return row;
+  }
+
+  async updateEventQuote(id: number, data: Partial<EventQuote>): Promise<EventQuote | undefined> {
+    const [row] = await db
+      .update(eventQuotes)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(eventQuotes.id, id))
+      .returning();
+    return row;
+  }
+
+  async deleteEventQuote(id: number): Promise<boolean> {
+    const result = await db.delete(eventQuotes).where(eq(eventQuotes.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // About page operations
+  async getAboutPage(): Promise<AboutPage | undefined> {
+    const [row] = await db.select().from(aboutPage);
+    return row;
+  }
+
+  async upsertAboutPage(data: Partial<InsertAboutPage>): Promise<AboutPage> {
+    const existing = await this.getAboutPage();
+    if (!existing) {
+      const [row] = await db.insert(aboutPage).values(data as InsertAboutPage).returning();
+      return row;
+    }
+    const [row] = await db
+      .update(aboutPage)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(aboutPage.id, existing.id))
+      .returning();
+    return row;
+  }
+
+  async getAboutSections(): Promise<AboutSection[]> {
+    return await db.select().from(aboutSections).orderBy(aboutSections.sortOrder);
+  }
+
+  async createAboutSection(data: InsertAboutSection): Promise<AboutSection> {
+    const [row] = await db.insert(aboutSections).values(data).returning();
+    return row;
+  }
+
+  async updateAboutSection(id: number, data: Partial<AboutSection>): Promise<AboutSection | undefined> {
+    const [row] = await db
+      .update(aboutSections)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(aboutSections.id, id))
+      .returning();
+    return row;
+  }
+
+  async deleteAboutSection(id: number): Promise<boolean> {
+    const result = await db.delete(aboutSections).where(eq(aboutSections.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
   // Gallery operations
   async getGalleryItems(): Promise<Gallery[]> {
     return await db.select().from(gallery);
@@ -555,6 +674,7 @@ export class DatabaseStorage implements IStorage {
         createdAt: donations.createdAt,
         categoryName: donationCategories.name,
         eventTitle: events.title,
+        purpose: donations.purpose,
         invoiceNumber: donations.invoiceNumber,
         receiptSent: donations.receiptSent,
         notificationSent: donations.notificationSent
@@ -610,6 +730,7 @@ export class DatabaseStorage implements IStorage {
         createdAt: donations.createdAt,
         categoryName: donationCategories.name,
         eventTitle: events.title,
+        purpose: donations.purpose,
         invoiceNumber: donations.invoiceNumber,
         receiptSent: donations.receiptSent,
         notificationSent: donations.notificationSent
@@ -820,5 +941,164 @@ export class DatabaseStorage implements IStorage {
     // Update existing
     const [updated] = await db.update(policiesPage).set(pageData).where(eq(policiesPage.id, existing.id)).returning();
     return updated;
+  }
+
+  // -------------------------------------------------------------------------
+  // Homepage content operations (2026 redesign)
+  // -------------------------------------------------------------------------
+  async getSiteSettings(): Promise<SiteSettings | undefined> {
+    const [row] = await db.select().from(siteSettings).limit(1);
+    return row;
+  }
+
+  async updateSiteSettings(data: Partial<SiteSettings>): Promise<SiteSettings | undefined> {
+    const existing = await this.getSiteSettings();
+    if (!existing) {
+      const [created] = await db.insert(siteSettings).values(data as InsertSiteSettings).returning();
+      return created;
+    }
+    const [updated] = await db.update(siteSettings)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(siteSettings.id, existing.id)).returning();
+    return updated;
+  }
+
+  async getQuickLinks(): Promise<QuickLink[]> {
+    return await db.select().from(quickLinks).where(eq(quickLinks.isActive, true)).orderBy(quickLinks.order);
+  }
+
+  async getAllQuickLinks(): Promise<QuickLink[]> {
+    return await db.select().from(quickLinks).orderBy(quickLinks.order);
+  }
+
+  async createQuickLink(data: InsertQuickLink): Promise<QuickLink> {
+    const [row] = await db.insert(quickLinks).values(data).returning();
+    return row;
+  }
+
+  async updateQuickLink(id: number, data: Partial<QuickLink>): Promise<QuickLink | undefined> {
+    const [row] = await db.update(quickLinks)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(quickLinks.id, id)).returning();
+    return row;
+  }
+
+  async deleteQuickLink(id: number): Promise<boolean> {
+    const result = await db.delete(quickLinks).where(eq(quickLinks.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getHomeAbout(): Promise<HomeAbout | undefined> {
+    const [row] = await db.select().from(homeAbout).limit(1);
+    return row;
+  }
+
+  async updateHomeAbout(data: Partial<HomeAbout>): Promise<HomeAbout | undefined> {
+    const existing = await this.getHomeAbout();
+    if (!existing) {
+      const [created] = await db.insert(homeAbout).values(data as InsertHomeAbout).returning();
+      return created;
+    }
+    const [updated] = await db.update(homeAbout)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(homeAbout.id, existing.id)).returning();
+    return updated;
+  }
+
+  async getExploreCards(): Promise<ExploreCard[]> {
+    return await db.select().from(exploreCards).where(eq(exploreCards.isActive, true)).orderBy(exploreCards.order);
+  }
+
+  async getAllExploreCards(): Promise<ExploreCard[]> {
+    return await db.select().from(exploreCards).orderBy(exploreCards.order);
+  }
+
+  async createExploreCard(data: InsertExploreCard): Promise<ExploreCard> {
+    const [row] = await db.insert(exploreCards).values(data).returning();
+    return row;
+  }
+
+  async updateExploreCard(id: number, data: Partial<ExploreCard>): Promise<ExploreCard | undefined> {
+    const [row] = await db.update(exploreCards)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(exploreCards.id, id)).returning();
+    return row;
+  }
+
+  async deleteExploreCard(id: number): Promise<boolean> {
+    const result = await db.delete(exploreCards).where(eq(exploreCards.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async getHomeSections(): Promise<HomeSection[]> {
+    return await db.select().from(homeSections).orderBy(homeSections.order);
+  }
+
+  async getHomeSection(key: string): Promise<HomeSection | undefined> {
+    const [row] = await db.select().from(homeSections).where(eq(homeSections.key, key));
+    return row;
+  }
+
+  async upsertHomeSection(key: string, data: Partial<HomeSection>): Promise<HomeSection | undefined> {
+    const existing = await this.getHomeSection(key);
+    if (!existing) {
+      const [created] = await db.insert(homeSections).values({ ...data, key } as InsertHomeSection).returning();
+      return created;
+    }
+    const [updated] = await db.update(homeSections)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(homeSections.id, existing.id)).returning();
+    return updated;
+  }
+  // Navigation ---------------------------------------------------------------
+  async getNavLinks(): Promise<NavLink[]> {
+    return await db.select().from(navLinks).where(eq(navLinks.isActive, true)).orderBy(navLinks.order);
+  }
+
+  async getAllNavLinks(): Promise<NavLink[]> {
+    return await db.select().from(navLinks).orderBy(navLinks.order);
+  }
+
+  async createNavLink(data: InsertNavLink): Promise<NavLink> {
+    const [row] = await db.insert(navLinks).values(data).returning();
+    return row;
+  }
+
+  async updateNavLink(id: number, data: Partial<NavLink>): Promise<NavLink | undefined> {
+    const [row] = await db.update(navLinks)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(navLinks.id, id)).returning();
+    return row;
+  }
+
+  async deleteNavLink(id: number): Promise<boolean> {
+    const result = await db.delete(navLinks).where(eq(navLinks.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Footer link columns ------------------------------------------------------
+  async getFooterLinks(): Promise<FooterLink[]> {
+    return await db.select().from(footerLinks).where(eq(footerLinks.isActive, true)).orderBy(footerLinks.order);
+  }
+
+  async getAllFooterLinks(): Promise<FooterLink[]> {
+    return await db.select().from(footerLinks).orderBy(footerLinks.order);
+  }
+
+  async createFooterLink(data: InsertFooterLink): Promise<FooterLink> {
+    const [row] = await db.insert(footerLinks).values(data).returning();
+    return row;
+  }
+
+  async updateFooterLink(id: number, data: Partial<FooterLink>): Promise<FooterLink | undefined> {
+    const [row] = await db.update(footerLinks)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(footerLinks.id, id)).returning();
+    return row;
+  }
+
+  async deleteFooterLink(id: number): Promise<boolean> {
+    const result = await db.delete(footerLinks).where(eq(footerLinks.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 }
